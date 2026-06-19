@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Slope Deflection Calculator</title>
+<style>
+  :root {
+    --navy: #0D1B2A;
+    --navy-mid: #1B2E45;
+    --navy-light: #243B55;
+    --amber: #F0A500;
+    --amber-light: #FFD166;
+    --steel: #8BA3BC;
+    --steel-light: #C4D4E3;
+    --white: #F5F8FC;
+    --danger: #E05252;
+    --success: #3DB87E;
+    --grid: #1E3352;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100vh;
+  }
+
+  /* ── Header ── */
+  .header {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--navy-light);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .logo-box {
+    width: 32px; height: 32px;
+    background: var(--amber);
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+  .logo-box span { font-size: 16px; font-weight: bold; color: var(--navy); }
+  .header-title {
+    font-family: 'Courier New', monospace;
+    font-weight: bold;
+    font-size: 16px;
+    letter-spacing: 0.08em;
+    color: var(--white);
+  }
+  .header-sub {
+    font-size: 10px;
+    color: var(--steel);
+    letter-spacing: 0.12em;
+    font-family: 'Courier New', monospace;
+  }
+  .header-actions { margin-left: auto; display: flex; gap: 8px; }
+
+  /* ── Buttons ── */
+  .btn-primary {
+    background: var(--amber);
+    color: var(--navy);
+    border: none;
+    border-radius: 4px;
+    padding: 7px 16px;
+    font-weight: bold;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-primary:hover { background: var(--amber-light); }
+  .btn-primary.large { padding: 10px 32px; font-size: 14px; }
+
+  .btn-secondary {
+    background: transparent;
+    color: var(--steel);
+    border: 1px solid var(--navy-light);
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-secondary:hover { color: var(--white); border-color: var(--steel); }
+
+  .btn-danger {
+    background: transparent;
+    color: var(--danger);
+    border: 1px solid rgba(224,82,82,0.2);
+    border-radius: 4px;
+    padding: 4px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .btn-danger:hover { background: rgba(224,82,82,0.1); }
+
+  /* ── Tabs ── */
+  .tabs {
+    background: var(--navy-mid);
+    border-bottom: 1px solid var(--navy-light);
+    display: flex;
+    padding-left: 16px;
+  }
+  .tab-btn {
+    background: transparent;
+    color: var(--steel);
+    border: none;
+    border-bottom: 2px solid transparent;
+    padding: 10px 20px;
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    cursor: pointer;
+    letter-spacing: 0.05em;
+  }
+  .tab-btn.active {
+    background: var(--navy-mid);
+    color: var(--amber);
+    border-bottom: 2px solid var(--amber);
+    font-weight: bold;
+  }
+
+  /* ── Layout ── */
+  .container {
+    padding: 20px 16px;
+    max-width: 960px;
+    margin: 0 auto;
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  .section-label {
+    color: var(--steel);
+    font-size: 11px;
+    font-family: 'Courier New', monospace;
+    letter-spacing: 0.1em;
+    margin-bottom: 10px;
+  }
+
+  /* ── Error banner ── */
+  .error-banner {
+    background: #2D1010;
+    border: 1px solid var(--danger);
+    border-radius: 6px;
+    margin: 12px 16px;
+    padding: 10px 14px;
+    color: var(--danger);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    display: none;
+    max-width: 928px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .error-banner.show { display: block; }
+
+  /* ── Canvas wrapper ── */
+  .canvas-wrap {
+    background: var(--navy);
+    border-radius: 8px;
+    padding: 12px 0 0;
+    border: 1px solid var(--navy-light);
+  }
+  canvas { display: block; width: 100%; }
+
+  /* ── Cards / rows ── */
+  .card-row {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--navy-mid);
+    border-radius: 6px;
+    padding: 10px 14px;
+    border: 1px solid var(--navy-light);
+    margin-bottom: 8px;
+    flex-wrap: wrap;
+  }
+  .card-row label {
+    color: var(--steel);
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+  }
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 10px;
+  }
+  .card {
+    background: var(--navy-mid);
+    border-radius: 6px;
+    padding: 12px 16px;
+    border: 1px solid var(--navy-light);
+  }
+  .card-title { color: var(--amber); font-family: 'Courier New', monospace; font-size: 12px; margin-bottom: 8px; }
+  .card-kv { display: flex; justify-content: space-between; margin-bottom: 6px; font-family: 'Courier New', monospace; font-size: 11px;}
+  .card-kv span:last-child { color: var(--white); font-size: 13px; font-weight: bold; }
+  .card-value { color: var(--white); font-family: 'Courier New', monospace; font-size: 18px; font-weight: bold; }
+  .card-unit { color: var(--steel); font-family: 'Courier New', monospace; font-size: 10px; }
+
+  input, select {
+    background: var(--navy-mid);
+    border: 1px solid var(--navy-light);
+    border-radius: 4px;
+    color: var(--white);
+    padding: 6px 10px;
+    font-size: 13px;
+    font-family: 'Courier New', monospace;
+    outline: none;
+  }
+  input:focus, select:focus { border-color: var(--amber); }
+
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { color: var(--steel); font-size: 11px; font-family: 'Courier New', monospace; }
+
+  .add-box {
+    background: var(--navy-mid);
+    border-radius: 8px;
+    padding: 16px;
+    border: 1px solid var(--navy-light);
+  }
+  .add-box .row { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; }
+
+  .empty-state {
+    color: var(--steel);
+    font-family: 'Courier New', monospace;
+    font-size: 13px;
+    padding: 20px;
+    text-align: center;
+    border: 1px dashed var(--navy-light);
+    border-radius: 6px;
+  }
+
+  .pill {
+    background: rgba(240,165,0,0.13);
+    color: var(--amber);
+    border-radius: 4px;
+    padding: 2px 8px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+  }
+
+  .results-empty {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .results-empty .icon { font-size: 40px; margin-bottom: 16px; }
+  .results-empty .msg { color: var(--steel); font-family: 'Courier New', monospace; margin-bottom: 20px; }
+
+  .stack { display: flex; flex-direction: column; gap: 20px; }
+
+  @media (max-width: 600px) {
+    .header { padding: 12px 14px; }
+    .header-title { font-size: 13px; }
+    .container { padding: 16px 10px; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Header -->
+  <div class="header">
+    <div class="logo-box"><span>&Sigma;</span></div>
+    <div>
+      <div class="header-title">SLOPE DEFLECTION CALCULATOR</div>
+      <div class="header-sub">STRUCTURAL ANALYSIS &middot; CONTINUOUS BEAMS</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn-primary" onclick="solve()">&#9654; SOLVE</button>
+    </div>
+  </div>
+
+  <!-- Tabs -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="build" onclick="switchTab('build')">&#11035; BEAM BUILDER</button>
+    <button class="tab-btn" data-tab="loads" onclick="switchTab('loads')">&#8595; LOADS</button>
+    <button class="tab-btn" data-tab="results" onclick="switchTab('results')">&#128202; RESULTS</button>
+  </div>
+
+  <div class="error-banner" id="errorBanner"></div>
+
+  <div class="container">
+
+    <!-- BUILD TAB -->
+    <div class="tab-panel active" id="tab-build">
+      <div style="margin-bottom:20px;">
+        <div class="section-label">BEAM DIAGRAM PREVIEW</div>
+        <div class="canvas-wrap">
+          <canvas id="beamCanvas" height="180"></canvas>
+        </div>
+      </div>
+
+      <div style="margin-bottom:20px;">
+        <div class="section-label">SPANS</div>
+        <div id="spansList"></div>
+        <div class="card-row" style="margin-top:10px;">
+          <input type="number" id="newSpanLen" placeholder="Length (m)" value="5" min="0.1" step="0.5" style="width:120px;">
+          <button class="btn-primary" onclick="addSpan()">+ ADD SPAN</button>
+        </div>
+      </div>
+
+      <div>
+        <div class="section-label" id="supportsLabel">SUPPORT CONDITIONS</div>
+        <div class="card-grid" id="supportsList"></div>
+      </div>
+    </div>
+
+    <!-- LOADS TAB -->
+    <div class="tab-panel" id="tab-loads">
+      <div style="margin-bottom:20px;">
+        <div class="section-label">APPLIED LOADS</div>
+        <div id="loadsList"></div>
+      </div>
+
+      <div class="add-box">
+        <div class="section-label" style="margin-bottom:14px;">ADD NEW LOAD</div>
+        <div class="row">
+          <div class="field">
+            <label>Load Type</label>
+            <select id="newLoadType" style="min-width:140px;" onchange="onLoadTypeChange()">
+              <option value="UDL">UDL (Distributed)</option>
+              <option value="PointLoad">Point Load</option>
+              <option value="Moment">Applied Moment</option>
+            </select>
+          </div>
+          <div class="field">
+            <label id="loadMagLabel">Magnitude (kN/m)</label>
+            <input type="number" id="newLoadMag" value="10" style="width:90px;">
+          </div>
+          <div class="field">
+            <label>Span</label>
+            <select id="newLoadSpan" style="min-width:90px;"></select>
+          </div>
+          <div class="field" id="loadPosField" style="display:none;">
+            <label>Position (0&ndash;1)</label>
+            <input type="number" id="newLoadPos" value="0.5" min="0" max="1" step="0.05" style="width:80px;">
+          </div>
+          <button class="btn-primary" onclick="addLoad()">+ ADD LOAD</button>
+        </div>
+      </div>
+
+      <div style="margin-top:20px; text-align:center;">
+        <button class="btn-primary large" onclick="solve()">&#9654; SOLVE NOW</button>
+      </div>
+    </div>
+
+    <!-- RESULTS TAB -->
+    <div class="tab-panel" id="tab-results">
+      <div id="resultsEmpty" class="results-empty">
+        <div class="icon">&#9881;</div>
+        <div class="msg">Configure your beam and click SOLVE to see results.</div>
+        <button class="btn-primary" onclick="solve()">&#9654; SOLVE</button>
+      </div>
+      <div id="resultsContent" class="stack" style="display:none;">
+
+        <div>
+          <div class="section-label">SPAN-END MOMENTS (kNm)</div>
+          <div class="card-grid" id="spanMomentsGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-label">SUPPORT REACTIONS (kN)</div>
+          <div class="card-grid" id="reactionsGrid"></div>
+        </div>
+
+        <div>
+          <div class="section-label">SHEAR FORCE DIAGRAM (SFD)</div>
+          <canvas id="sfdCanvas" height="200" style="background:var(--navy); border-radius:6px; width:100%;"></canvas>
+        </div>
+
+        <div>
+          <div class="section-label">BENDING MOMENT DIAGRAM (BMD)</div>
+          <canvas id="bmdCanvas" height="200" style="background:var(--navy); border-radius:6px; width:100%;"></canvas>
+        </div>
+
+        <div class="card-grid" id="keyValuesGrid"></div>
+
+      </div>
+    </div>
+
+  </div>
+
+<script>
+// ─────────────────────────────────────────────────────────────────────────
+// COLORS (mirrors CSS vars, used by canvas drawing)
+// ─────────────────────────────────────────────────────────────────────────
+const COLORS = {
+  navy: "#0D1B2A",
+  navyMid: "#1B2E45",
+  navyLight: "#243B55",
+  amber: "#F0A500",
+  amberLight: "#FFD166",
+  steel: "#8BA3BC",
+  steelLight: "#C4D4E3",
+  white: "#F5F8FC",
+  danger: "#E05252",
+  success: "#3DB87E",
+  grid: "#1E3352",
+};
+
+// ─────────────────────────────────────────────────────────────────────────
+// SLOPE DEFLECTION ENGINE
+// Pure implementation — no external API needed.
+// Handles: Fixed, Pinned, Roller ends; UDL, Point loads, Moments
+// ─────────────────────────────────────────────────────────────────────────
+
+function solveSlopeDeflection(beamData) {
+  const { spans, supports, loads } = beamData;
+  if (!spans || spans.length === 0) return null;
+
+  const n = spans.length; // number of spans
+  const nodes = n + 1;    // number of nodes (joints)
+
+  // Build Fixed End Moments (FEM) for each span
+  const FEM = spans.map((span, i) => {
+    let femNear = 0, femFar = 0;
+    const L = span.length;
+    const spanLoads = loads.filter(l => l.spanIndex === i);
+
+    for (const load of spanLoads) {
+      if (load.type === "UDL") {
+        const w = load.magnitude;
+        femNear += (w * L * L) / 12;
+        femFar -= (w * L * L) / 12;
+      } else if (load.type === "PointLoad") {
+        const P = load.magnitude;
+        const a = load.position * L;
+        const b = L - a;
+        femNear += (P * a * b * b) / (L * L);
+        femFar -= (P * b * a * a) / (L * L);
+      } else if (load.type === "Moment") {
+        const M = load.magnitude;
+        const a = load.position * L;
+        const b = L - a;
+        femNear += M * b * (2 * a - b) / (L * L);
+        femFar += M * a * (2 * b - a) / (L * L);
+      }
+    }
+    return { near: femNear, far: femFar };
+  });
+
+  // Stiffness factor k = EI/L for each span
+  const k = spans.map(s => (s.EI || 1) / s.length);
+
+  // Identify free rotation DOFs (internal nodes, and end nodes if pinned/roller)
+  const nodeTypes = supports.map(s => s.type);
+  const dof = [];
+  for (let i = 0; i < nodes; i++) {
+    if (nodeTypes[i] !== "Fixed") dof.push(i);
+  }
+
+  if (dof.length === 0) {
+    const moments = spans.map((_, i) => ({
+      near: FEM[i].near,
+      far: FEM[i].far,
+    }));
+    return buildResults(beamData, moments, k);
+  }
+
+  const size = dof.length;
+  const A = Array.from({ length: size }, () => new Array(size).fill(0));
+  const B = new Array(size).fill(0);
+
+  for (let di = 0; di < dof.length; di++) {
+    const node = dof[di];
+
+    if (node > 0) {
+      const spanIdx = node - 1;
+      const kk = k[spanIdx];
+      const leftNode = node - 1;
+      const farFixed = nodeTypes[leftNode] === "Fixed";
+      if (farFixed) {
+        const idx = dof.indexOf(node);
+        if (idx !== -1) A[di][idx] += 4 * kk;
+        B[di] -= FEM[spanIdx].far;
+      } else {
+        const idx = dof.indexOf(node);
+        if (idx !== -1) A[di][idx] += 4 * kk;
+        const idxNear = dof.indexOf(leftNode);
+        if (idxNear !== -1) A[di][idxNear] += 2 * kk;
+        B[di] -= FEM[spanIdx].far;
+      }
+    }
+
+    if (node < n) {
+      const spanIdx = node;
+      const kk = k[spanIdx];
+      const rightNode = node + 1;
+      const farFixed = nodeTypes[rightNode] === "Fixed";
+      if (farFixed) {
+        const idx = dof.indexOf(node);
+        if (idx !== -1) A[di][idx] += 4 * kk;
+        B[di] -= FEM[spanIdx].near;
+      } else {
+        const idx = dof.indexOf(node);
+        if (idx !== -1) A[di][idx] += 4 * kk;
+        const idxFar = dof.indexOf(rightNode);
+        if (idxFar !== -1) A[di][idxFar] += 2 * kk;
+        B[di] -= FEM[spanIdx].near;
+      }
+    }
+
+    const appliedMoment = beamData.jointMoments ? (beamData.jointMoments[node] || 0) : 0;
+    B[di] += appliedMoment;
+  }
+
+  const theta = gaussianElimination(A, B);
+
+  const moments = spans.map((span, i) => {
+    const nearNode = i;
+    const farNode = i + 1;
+    const kk = k[i];
+
+    const thetaNear = dof.includes(nearNode) ? theta[dof.indexOf(nearNode)] : 0;
+    const thetaFar = dof.includes(farNode) ? theta[dof.indexOf(farNode)] : 0;
+
+    const near = 2 * kk * (2 * thetaNear + thetaFar) + FEM[i].near;
+    const far = 2 * kk * (2 * thetaFar + thetaNear) + FEM[i].far;
+
+    return { near, far };
+  });
+
+  return buildResults(beamData, moments, k);
+}
+
+function gaussianElimination(A, B) {
+  const n = B.length;
+  const M = A.map((row, i) => [...row, B[i]]);
+
+  for (let col = 0; col < n; col++) {
+    let maxRow = col;
+    for (let row = col + 1; row < n; row++) {
+      if (Math.abs(M[row][col]) > Math.abs(M[maxRow][col])) maxRow = row;
+    }
+    [M[col], M[maxRow]] = [M[maxRow], M[col]];
+
+    const pivot = M[col][col];
+    if (Math.abs(pivot) < 1e-12) continue;
+
+    for (let row = col + 1; row < n; row++) {
+      const factor = M[row][col] / pivot;
+      for (let j = col; j <= n; j++) M[row][j] -= factor * M[col][j];
+    }
+  }
+
+  const x = new Array(n).fill(0);
+  for (let i = n - 1; i >= 0; i--) {
+    x[i] = M[i][n];
+    for (let j = i + 1; j < n; j++) x[i] -= M[i][j] * x[j];
+    x[i] /= M[i][i] || 1;
+  }
+  return x;
+}
+
+function buildResults(beamData, moments, k) {
+  const { spans, supports, loads } = beamData;
+  const n = spans.length;
+  const POINTS = 60;
+
+  const allX = [], allV = [], allM = [];
+  let totalLen = 0;
+
+  for (let i = 0; i < n; i++) {
+    const L = spans[i].length;
+    const M0 = moments[i].near;
+    const ML = moments[i].far;
+    const spanLoads = loads.filter(l => l.spanIndex === i);
+
+    let w = 0;
+    let pointLoads = [];
+    for (const load of spanLoads) {
+      if (load.type === "UDL") w += load.magnitude;
+      else if (load.type === "PointLoad") pointLoads.push(load);
+    }
+
+    let R_near = (M0 + ML + w * L * L / 2) / L;
+    for (const pl of pointLoads) {
+      R_near += pl.magnitude * (1 - pl.position);
+    }
+
+    for (let p = 0; p <= POINTS; p++) {
+      const x = (p / POINTS) * L;
+      const xGlobal = totalLen + x;
+
+      let V = R_near - w * x;
+      for (const pl of pointLoads) {
+        if (x > pl.position * L) V -= pl.magnitude;
+      }
+
+      let Mx = M0 + R_near * x - w * x * x / 2;
+      for (const pl of pointLoads) {
+        if (x > pl.position * L) Mx -= pl.magnitude * (x - pl.position * L);
+      }
+
+      allX.push(xGlobal);
+      allV.push(V);
+      allM.push(Mx);
+    }
+    totalLen += L;
+  }
+
+  const reactions = supports.map((sup, i) => {
+    let R = 0;
+    if (i > 0 && i <= n) {
+      const leftSpan = moments[i - 1];
+      const L0 = spans[i - 1].length;
+      let w0 = 0, pls0 = [];
+      loads.filter(l => l.spanIndex === i - 1).forEach(l => {
+        if (l.type === "UDL") w0 += l.magnitude;
+        else if (l.type === "PointLoad") pls0.push(l);
+      });
+      let R0 = (leftSpan.near + leftSpan.far + w0 * L0 * L0 / 2) / L0;
+      let totalLoad0 = w0 * L0;
+      pls0.forEach(pl => { R0 += pl.magnitude * (1 - pl.position); totalLoad0 += pl.magnitude; });
+      R += totalLoad0 - R0;
+    }
+    if (i < n) {
+      const rightSpan = moments[i];
+      const L1 = spans[i].length;
+      let w1 = 0, pls1 = [];
+      loads.filter(l => l.spanIndex === i).forEach(l => {
+        if (l.type === "UDL") w1 += l.magnitude;
+        else if (l.type === "PointLoad") pls1.push(l);
+      });
+      let R1 = (rightSpan.near + rightSpan.far + w1 * L1 * L1 / 2) / L1;
+      pls1.forEach(pl => R1 += pl.magnitude * (1 - pl.position));
+      R += R1;
+    }
+    return { node: i, reaction: R };
+  });
+
+  const spanMoments = moments.map((m, i) => ({
+    spanLabel: `Span ${i + 1}`,
+    nearMoment: +m.near.toFixed(4),
+    farMoment: +m.far.toFixed(4),
+  }));
+
+  return { x: allX, shear: allV, moment: allM, reactions, spanMoments, totalLength: totalLen };
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// STATE
+// ─────────────────────────────────────────────────────────────────────────
+let spans = [{ length: 6, EI: 1 }, { length: 4, EI: 1 }];
+let supports = [{ type: "Fixed" }, { type: "Pinned" }, { type: "Fixed" }];
+let loads = [{ type: "UDL", magnitude: 10, spanIndex: 0 }];
+let results = null;
+let hoveredSpan = null;
+const SUPPORT_TYPES = ["Fixed", "Pinned", "Roller"];
+
+// ─────────────────────────────────────────────────────────────────────────
+// TAB SWITCHING
+// ─────────────────────────────────────────────────────────────────────────
+function switchTab(tab) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + tab).classList.add('active');
+  if (tab === 'build') drawBeamCanvas();
+  if (tab === 'results' && results) { renderResults(); }
+}
+
+function showError(msg) {
+  const el = document.getElementById('errorBanner');
+  if (!msg) { el.classList.remove('show'); el.textContent = ''; return; }
+  el.textContent = '⚠ ' + msg;
+  el.classList.add('show');
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// SPAN MANAGEMENT
+// ─────────────────────────────────────────────────────────────────────────
+function updateSpans(newSpans) {
+  spans = newSpans;
+  const needed = spans.length + 1;
+  if (supports.length < needed) {
+    while (supports.length < needed) supports.push({ type: "Pinned" });
+  } else {
+    supports = supports.slice(0, needed);
+  }
+  renderAll();
+}
+
+function addSpan() {
+  const len = parseFloat(document.getElementById('newSpanLen').value);
+  if (!len || len <= 0) return;
+  updateSpans([...spans, { length: len, EI: 1 }]);
+}
+
+function removeSpan(i) {
+  if (spans.length <= 1) return;
+  const newSpans = spans.filter((_, idx) => idx !== i);
+  loads = loads.filter(l => l.spanIndex !== i).map(l => ({
+    ...l, spanIndex: l.spanIndex > i ? l.spanIndex - 1 : l.spanIndex
+  }));
+  updateSpans(newSpans);
+}
+
+function updateSpanLength(i, val) {
+  const v = parseFloat(val);
+  if (v > 0) {
+    spans[i].length = v;
+    drawBeamCanvas();
+  }
+}
+
+function updateSpanEI(i, val) {
+  const v = parseFloat(val);
+  if (v > 0) {
+    spans[i].EI = v;
+  }
+}
+
+function updateSupport(i, type) {
+  supports[i].type = type;
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// LOAD MANAGEMENT
+// ─────────────────────────────────────────────────────────────────────────
+function onLoadTypeChange() {
+  const type = document.getElementById('newLoadType').value;
+  const magLabel = document.getElementById('loadMagLabel');
+  const posField = document.getElementById('loadPosField');
+  if (type === 'UDL') {
+    magLabel.textContent = 'Magnitude (kN/m)';
+    posField.style.display = 'none';
+  } else if (type === 'PointLoad') {
+    magLabel.textContent = 'Magnitude (kN)';
+    posField.style.display = 'flex';
+  } else {
+    magLabel.textContent = 'Magnitude (kNm)';
+    posField.style.display = 'flex';
+  }
+}
+
+function addLoad() {
+  const type = document.getElementById('newLoadType').value;
+  const mag = parseFloat(document.getElementById('newLoadMag').value);
+  const span = parseInt(document.getElementById('newLoadSpan').value);
+  const pos = parseFloat(document.getElementById('newLoadPos').value);
+  if (!mag || span < 0 || span >= spans.length) return;
+  const load = { type, magnitude: mag, spanIndex: span };
+  if (type === "PointLoad" || type === "Moment") load.position = pos;
+  loads.push(load);
+  renderLoadsList();
+  drawBeamCanvas();
+}
+
+function removeLoad(i) {
+  loads.splice(i, 1);
+  renderLoadsList();
+  drawBeamCanvas();
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// RENDER: SPANS LIST
+// ─────────────────────────────────────────────────────────────────────────
+function renderSpansList() {
+  const el = document.getElementById('spansList');
+  el.innerHTML = spans.map((span, i) => `
+    <div class="card-row">
+      <span style="color:var(--amber); font-family:'Courier New',monospace; font-size:13px; min-width:30px;">S${i + 1}</span>
+      <label>Length (m)</label>
+      <input type="number" value="${span.length}" min="0.1" step="0.5" style="width:70px;"
+        onchange="updateSpanLength(${i}, this.value)">
+      <label>EI</label>
+      <input type="number" value="${span.EI}" min="0.01" step="0.1" style="width:70px;"
+        onchange="updateSpanEI(${i}, this.value)">
+      <button class="btn-danger" onclick="removeSpan(${i})" style="margin-left:auto;">✕</button>
+    </div>
+  `).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// RENDER: SUPPORTS LIST
+// ─────────────────────────────────────────────────────────────────────────
+function renderSupportsList() {
+  const numNodes = spans.length + 1;
+  document.getElementById('supportsLabel').textContent = `SUPPORT CONDITIONS (${numNodes} nodes)`;
+  const el = document.getElementById('supportsList');
+  el.innerHTML = Array.from({ length: numNodes }).map((_, i) => {
+    const label = i === 0 ? '(Left end)' : i === numNodes - 1 ? '(Right end)' : '(Internal)';
+    const current = supports[i] ? supports[i].type : 'Pinned';
+    return `
+      <div class="card">
+        <div class="card-title">Node ${i + 1} ${label}</div>
+        <select style="width:100%;" onchange="updateSupport(${i}, this.value)">
+          ${SUPPORT_TYPES.map(t => `<option value="${t}" ${t === current ? 'selected' : ''}>${t}</option>`).join('')}
+        </select>
+      </div>
+    `;
+  }).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// RENDER: LOADS LIST + SPAN SELECT
+// ─────────────────────────────────────────────────────────────────────────
+function renderLoadsList() {
+  const el = document.getElementById('loadsList');
+  if (loads.length === 0) {
+    el.innerHTML = `<div class="empty-state">No loads applied. Add loads below.</div>`;
+    return;
+  }
+  el.innerHTML = loads.map((load, i) => {
+    const unit = load.type === 'UDL' ? ' kN/m' : load.type === 'Moment' ? ' kNm' : ' kN';
+    const posText = (load.type === 'PointLoad' || load.type === 'Moment')
+      ? `<span style="color:var(--steel); font-family:'Courier New',monospace; font-size:12px;">@ ${(load.position * 100).toFixed(0)}% of span</span>`
+      : '';
+    return `
+      <div class="card-row">
+        <span class="pill">${load.type}</span>
+        <span style="color:var(--white); font-family:'Courier New',monospace; font-size:13px;">${load.magnitude}${unit}</span>
+        <span style="color:var(--steel); font-family:'Courier New',monospace; font-size:12px;">on Span ${load.spanIndex + 1}</span>
+        ${posText}
+        <button class="btn-danger" onclick="removeLoad(${i})" style="margin-left:auto;">✕</button>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderLoadSpanSelect() {
+  const el = document.getElementById('newLoadSpan');
+  el.innerHTML = spans.map((_, i) => `<option value="${i}">Span ${i + 1}</option>`).join('');
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// BEAM CANVAS DRAWING
+// ─────────────────────────────────────────────────────────────────────────
+function drawBeamCanvas() {
+  const canvas = document.getElementById('beamCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || canvas.parentElement.offsetWidth;
+  canvas.width = W;
+  canvas.height = 180;
+  const H = canvas.height;
+  const MARGIN = 60;
+
+  const totalLength = spans.reduce((s, sp) => s + sp.length, 0) || 10;
+  const spanToX = (val) => MARGIN + (val / totalLength) * (W - 2 * MARGIN);
+
+  ctx.clearRect(0, 0, W, H);
+
+  // Grid lines
+  ctx.strokeStyle = COLORS.grid;
+  ctx.lineWidth = 0.5;
+  for (let g = 0; g <= 10; g++) {
+    const gx = MARGIN + (g / 10) * (W - 2 * MARGIN);
+    ctx.beginPath(); ctx.moveTo(gx, 20); ctx.lineTo(gx, H - 20); ctx.stroke();
+  }
+
+  const beamY = H / 2;
+
+  let pos = 0;
+  spans.forEach((span, i) => {
+    const x1 = spanToX(pos);
+    const x2 = spanToX(pos + span.length);
+
+    ctx.fillStyle = i === hoveredSpan ? COLORS.navyLight : COLORS.navyMid;
+    ctx.fillRect(x1, beamY - 10, x2 - x1, 20);
+
+    ctx.strokeStyle = COLORS.amber;
+    ctx.lineWidth = 2;
+    ctx.strokeRect(x1, beamY - 10, x2 - x1, 20);
+
+    ctx.fillStyle = COLORS.steel;
+    ctx.font = "11px 'Courier New', monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(`S${i + 1}: ${span.length}m`, (x1 + x2) / 2, beamY + 30);
+
+    const spanLoads = loads.filter(l => l.spanIndex === i);
+    spanLoads.forEach(load => {
+      if (load.type === "UDL") {
+        ctx.strokeStyle = COLORS.amberLight;
+        ctx.lineWidth = 1.5;
+        for (let p = 0; p <= 8; p++) {
+          const lx = x1 + (p / 8) * (x2 - x1);
+          ctx.beginPath();
+          ctx.moveTo(lx, beamY - 35);
+          ctx.lineTo(lx, beamY - 12);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(lx - 3, beamY - 18);
+          ctx.lineTo(lx, beamY - 12);
+          ctx.lineTo(lx + 3, beamY - 18);
+          ctx.stroke();
+        }
+        ctx.beginPath();
+        ctx.moveTo(x1, beamY - 35);
+        ctx.lineTo(x2, beamY - 35);
+        ctx.stroke();
+        ctx.fillStyle = COLORS.amberLight;
+        ctx.font = "10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${load.magnitude}kN/m`, (x1 + x2) / 2, beamY - 42);
+      } else if (load.type === "PointLoad") {
+        const lx = x1 + load.position * (x2 - x1);
+        ctx.strokeStyle = COLORS.amberLight;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(lx, beamY - 50);
+        ctx.lineTo(lx, beamY - 12);
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo(lx - 5, beamY - 20);
+        ctx.lineTo(lx, beamY - 12);
+        ctx.lineTo(lx + 5, beamY - 20);
+        ctx.fillStyle = COLORS.amberLight;
+        ctx.fill();
+        ctx.font = "10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${load.magnitude}kN`, lx, beamY - 56);
+      } else if (load.type === "Moment") {
+        const lx = x1 + load.position * (x2 - x1);
+        ctx.strokeStyle = COLORS.amberLight;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(lx, beamY - 25, 12, 0.3, Math.PI * 1.5);
+        ctx.stroke();
+        ctx.fillStyle = COLORS.amberLight;
+        ctx.font = "10px monospace";
+        ctx.textAlign = "center";
+        ctx.fillText(`${load.magnitude}kNm`, lx, beamY - 42);
+      }
+    });
+
+    pos += span.length;
+  });
+
+  // Supports
+  supports.forEach((sup, i) => {
+    const sx = spanToX(spans.slice(0, i).reduce((s, sp) => s + sp.length, 0));
+    ctx.save();
+    ctx.translate(sx, beamY + 10);
+
+    if (sup.type === "Fixed") {
+      ctx.fillStyle = COLORS.amber;
+      ctx.fillRect(-4, 0, 8, 20);
+      ctx.strokeStyle = COLORS.amber;
+      ctx.lineWidth = 1.5;
+      for (let h = 0; h < 5; h++) {
+        ctx.beginPath();
+        ctx.moveTo(-10, 20 + h * 5);
+        ctx.lineTo(10, 20 + h * 5);
+        ctx.stroke();
+      }
+    } else if (sup.type === "Pinned") {
+      ctx.strokeStyle = COLORS.amber;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-12, 20);
+      ctx.lineTo(12, 20);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(-15, 20); ctx.lineTo(15, 20); ctx.stroke();
+    } else if (sup.type === "Roller") {
+      ctx.strokeStyle = COLORS.amber;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.lineTo(-10, 18);
+      ctx.lineTo(10, 18);
+      ctx.closePath();
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(0, 23, 4, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
+    ctx.fillStyle = COLORS.steelLight;
+    ctx.font = "9px monospace";
+    ctx.textAlign = "center";
+    ctx.fillText(sup.type[0], 0, -5);
+    ctx.restore();
+  });
+}
+
+// Hover detection on the beam canvas
+function attachBeamCanvasEvents() {
+  const canvas = document.getElementById('beamCanvas');
+  const MARGIN = 60;
+  canvas.addEventListener('mousemove', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const totalLength = spans.reduce((s, sp) => s + sp.length, 0) || 10;
+    const relX = (e.clientX - rect.left - MARGIN) / (rect.width - 2 * MARGIN) * totalLength;
+    let pos = 0;
+    let found = null;
+    for (let i = 0; i < spans.length; i++) {
+      if (relX >= pos && relX <= pos + spans[i].length) { found = i; break; }
+      pos += spans[i].length;
+    }
+    if (found !== hoveredSpan) {
+      hoveredSpan = found;
+      drawBeamCanvas();
+    }
+  });
+  canvas.addEventListener('mouseleave', () => {
+    hoveredSpan = null;
+    drawBeamCanvas();
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// DIAGRAM CANVAS DRAWING (SFD / BMD)
+// ─────────────────────────────────────────────────────────────────────────
+function drawDiagramCanvas(canvasId, data, type) {
+  const canvas = document.getElementById(canvasId);
+  if (!canvas || !data) return;
+  const ctx = canvas.getContext('2d');
+  const W = canvas.offsetWidth || canvas.parentElement.offsetWidth;
+  canvas.width = W;
+  canvas.height = 200;
+  const H = 200;
+  const ML = 70, MR = 20, MT = 20, MB = 30;
+
+  const label = type === "shear" ? "Shear Force (kN)" : "Bending Moment (kNm)";
+  const values = type === "shear" ? data.shear : data.moment;
+  const xs = data.x;
+
+  ctx.clearRect(0, 0, W, H);
+
+  const minY = Math.min(...values), maxY = Math.max(...values);
+  const rangeY = (maxY - minY) || 1;
+  const minX = xs[0], maxX = xs[xs.length - 1];
+  const rangeX = maxX - minX || 1;
+
+  const toCanvas = (x, y) => ({
+    cx: ML + ((x - minX) / rangeX) * (W - ML - MR),
+    cy: MT + (1 - (y - minY) / rangeY) * (H - MT - MB),
+  });
+
+  const zeroY = toCanvas(0, 0).cy;
+
+  // Fill under curve
+  ctx.beginPath();
+  ctx.moveTo(ML, zeroY);
+  xs.forEach((x, i) => {
+    const { cx, cy } = toCanvas(x, values[i]);
+    ctx.lineTo(cx, cy);
+  });
+  ctx.lineTo(W - MR, zeroY);
+  ctx.closePath();
+  ctx.fillStyle = type === "shear" ? "rgba(240,165,0,0.15)" : "rgba(61,184,126,0.15)";
+  ctx.fill();
+
+  // Grid
+  ctx.strokeStyle = COLORS.grid;
+  ctx.lineWidth = 0.5;
+  for (let g = 0; g <= 5; g++) {
+    const gy = MT + (g / 5) * (H - MT - MB);
+    ctx.beginPath(); ctx.moveTo(ML, gy); ctx.lineTo(W - MR, gy); ctx.stroke();
+    const val = maxY - (g / 5) * rangeY;
+    ctx.fillStyle = COLORS.steel;
+    ctx.font = "9px monospace";
+    ctx.textAlign = "right";
+    ctx.fillText(val.toFixed(1), ML - 4, gy + 3);
+  }
+
+  // Zero line
+  ctx.strokeStyle = COLORS.steel;
+  ctx.lineWidth = 1;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath(); ctx.moveTo(ML, zeroY); ctx.lineTo(W - MR, zeroY); ctx.stroke();
+  ctx.setLineDash([]);
+
+  // Main curve
+  ctx.strokeStyle = type === "shear" ? COLORS.amber : COLORS.success;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  xs.forEach((x, i) => {
+    const { cx, cy } = toCanvas(x, values[i]);
+    i === 0 ? ctx.moveTo(cx, cy) : ctx.lineTo(cx, cy);
+  });
+  ctx.stroke();
+
+  // X-axis labels
+  ctx.fillStyle = COLORS.steel;
+  ctx.font = "9px monospace";
+  ctx.textAlign = "center";
+  [0, 0.25, 0.5, 0.75, 1].forEach(t => {
+    const gx = ML + t * (W - ML - MR);
+    ctx.fillText((minX + t * rangeX).toFixed(1) + "m", gx, H - 8);
+  });
+
+  // Y-axis label
+  ctx.fillStyle = type === "shear" ? COLORS.amber : COLORS.success;
+  ctx.font = "bold 10px monospace";
+  ctx.textAlign = "left";
+  ctx.save(); ctx.translate(14, H / 2); ctx.rotate(-Math.PI / 2);
+  ctx.fillText(label, 0, 0); ctx.restore();
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// RESULTS RENDERING
+// ─────────────────────────────────────────────────────────────────────────
+function renderResults() {
+  if (!results) return;
+  document.getElementById('resultsEmpty').style.display = 'none';
+  document.getElementById('resultsContent').style.display = 'flex';
+
+  document.getElementById('spanMomentsGrid').innerHTML = results.spanMoments.map(sm => `
+    <div class="card">
+      <div class="card-title">${sm.spanLabel}</div>
+      <div class="card-kv"><span style="color:var(--steel);">Near End (M_AB)</span><span>${sm.nearMoment}</span></div>
+      <div class="card-kv"><span style="color:var(--steel);">Far End (M_BA)</span><span>${sm.farMoment}</span></div>
+    </div>
+  `).join('');
+
+  document.getElementById('reactionsGrid').innerHTML = results.reactions.map(r => `
+    <div class="card">
+      <div class="card-title">Node ${r.node + 1}</div>
+      <div class="card-value">${r.reaction.toFixed(3)}</div>
+      <div class="card-unit">kN &uarr;</div>
+    </div>
+  `).join('');
+
+  drawDiagramCanvas('sfdCanvas', results, 'shear');
+  drawDiagramCanvas('bmdCanvas', results, 'moment');
+
+  const maxShear = Math.max(...results.shear.map(Math.abs));
+  const maxMoment = Math.max(...results.moment.map(Math.abs));
+  const minMoment = Math.min(...results.moment);
+
+  document.getElementById('keyValuesGrid').innerHTML = `
+    <div class="card">
+      <div style="color:var(--steel); font-family:'Courier New',monospace; font-size:11px; margin-bottom:4px;">Max Shear</div>
+      <div style="color:var(--amber); font-family:'Courier New',monospace; font-size:16px; font-weight:bold;">${maxShear.toFixed(3)} kN</div>
+    </div>
+    <div class="card">
+      <div style="color:var(--steel); font-family:'Courier New',monospace; font-size:11px; margin-bottom:4px;">Max Moment</div>
+      <div style="color:var(--success); font-family:'Courier New',monospace; font-size:16px; font-weight:bold;">${maxMoment.toFixed(3)} kNm</div>
+    </div>
+    <div class="card">
+      <div style="color:var(--steel); font-family:'Courier New',monospace; font-size:11px; margin-bottom:4px;">Min Moment</div>
+      <div style="color:var(--steel-light); font-family:'Courier New',monospace; font-size:16px; font-weight:bold;">${minMoment.toFixed(3)} kNm</div>
+    </div>
+    <div class="card">
+      <div style="color:var(--steel); font-family:'Courier New',monospace; font-size:11px; margin-bottom:4px;">Total Length</div>
+      <div style="color:var(--steel); font-family:'Courier New',monospace; font-size:16px; font-weight:bold;">${results.totalLength.toFixed(1)} m</div>
+    </div>
+  `;
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// SOLVE
+// ─────────────────────────────────────────────────────────────────────────
+function solve() {
+  showError(null);
+  try {
+    results = solveSlopeDeflection({ spans, supports, loads, jointMoments: {} });
+    if (!results) throw new Error("Could not solve the system. Check your beam configuration.");
+    switchTab('results');
+  } catch (e) {
+    showError(e.message);
+  }
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// INIT
+// ─────────────────────────────────────────────────────────────────────────
+function renderAll() {
+  renderSpansList();
+  renderSupportsList();
+  renderLoadSpanSelect();
+  renderLoadsList();
+  drawBeamCanvas();
+}
+
+window.addEventListener('DOMContentLoaded', () => {
+  renderAll();
+  attachBeamCanvasEvents();
+  window.addEventListener('resize', () => {
+    drawBeamCanvas();
+    if (results) renderResults();
+  });
+});
+</script>
+
+</body>
+</html>
